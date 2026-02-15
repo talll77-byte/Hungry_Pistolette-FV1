@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+
+  <title>The Hungry Pistol | Industrial Order System</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1E4E8C">
+  <link rel="icon" href="https://i.ibb.co/0pgKvP8y/1770184520210.png">
+
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --primary:#1E4E8C; --primary-dark:#123456; --accent:#FF6B00;
+      --accent-grad:linear-gradient(135deg,#FF6B00 0%,#FF9D5C 100%);
+      --bg:#F2F4F7; --surface:#FFFFFF; --border:#D1D9E0;
+      --shadow-3d: inset 0 1px 1px rgba(255,255,255,0.5), 0 10px 20px rgba(0,0,0,0.1);
+    }
+    body{font-family:'Assistant',sans-serif;background:var(--bg);margin:0;padding:15px;display:flex;justify-content:center;}
+    .container{background:var(--surface);width:100%;max-width:520px;border-radius:24px;padding:25px;box-shadow:var(--shadow-3d);position:relative;border:1px solid rgba(30,78,140,0.1);}
+    .header{text-align:center;margin-bottom:18px;}
+    .logo-img{width:74px;border-radius:16px;box-shadow:4px 4px 0px var(--primary-dark);}
+    h1{font-weight:800;color:var(--primary);margin:10px 0 0;font-size:22px;}
+    .sub{margin-top:6px;color:#334155;font-weight:700;font-size:13px;opacity:.9}
+
+    .topbar{display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px;gap:8px;}
+    .pill{border:none;background:#E2E8F0;padding:8px 10px;border-radius:12px;font-weight:800;cursor:pointer;color:var(--primary);}
+    .pill.active{background:var(--primary);color:#fff;box-shadow:0 4px 10px rgba(30,78,140,0.2);}
+    .lang-switch{border:none;background:#E2E8F0;padding:8px 10px;border-radius:12px;font-weight:800;cursor:pointer;}
+
+    .tabs{display:flex;gap:8px;margin:10px 0 18px;}
+    .tab-btn{flex:1;padding:12px;border-radius:12px;border:none;background:#E2E8F0;color:var(--primary);font-weight:800;cursor:pointer;}
+    .tab-btn.active{background:var(--primary);color:#fff;box-shadow:0 4px 10px rgba(30,78,140,0.2);}
+
+    .field{margin-bottom:12px;}
+    label{display:block;font-weight:800;margin-bottom:6px;font-size:13px;color:#0f172a}
+    select,input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:#F8FAFC;box-sizing:border-box;font-size:16px;}
+    .row{display:flex;gap:10px;}
+    .row > .field{flex:1}
+
+    .btn{width:100%;padding:15px;border-radius:16px;border:none;font-weight:900;font-size:16px;cursor:pointer;margin-top:8px;}
+    .btn-main{background:var(--accent-grad);color:#fff;box-shadow:0 4px 15px rgba(255,107,0,0.3);}
+    .btn-alt{background:var(--primary);color:#fff;}
+    .btn-dark{background:var(--primary-dark);color:#fff;}
+
+    #loader{display:none;text-align:center;color:var(--accent);font-weight:900;margin:10px 0;}
+    .card{background:#fff;border:1px solid rgba(30,78,140,0.12);border-radius:16px;padding:14px;box-shadow:0 8px 18px rgba(0,0,0,0.06);margin-top:12px;}
+    .history-item{padding:10px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:10px;font-size:14px;}
+    .history-item:last-child{border-bottom:none;}
+    .badge{font-size:12px;font-weight:900;background:#E2E8F0;color:#0f172a;padding:4px 8px;border-radius:999px;white-space:nowrap;}
+    .code-area{background:#1A1C1E;color:#00FF41;padding:15px;border-radius:12px;font-family:monospace;font-size:13px;white-space:pre-wrap;margin:10px 0;direction:ltr;text-align:left;}
+    .copy-btn{width:100%;padding:10px;border-radius:12px;border:none;cursor:pointer;font-weight:900;color:white;margin-bottom:10px;}
+    .note{font-size:12px;color:#334155;margin-top:6px;opacity:.9}
+    .install-banner{display:none;gap:10px;align-items:center;justify-content:space-between;background:#0b1220;color:#fff;border-radius:16px;padding:12px;margin-top:12px;}
+    .install-banner button{border:none;border-radius:12px;padding:10px 12px;font-weight:900;cursor:pointer;background:var(--accent-grad);color:#fff;}
+    /* =========================================================
+   Industrial Fusion 3D — Mobile Stable (Full Block)
+   Paste THIS at the END of your existing <style> block
+   Target: old phones (320px) + new phones
+   ========================================================= */
+
+/* Ensure flex items can shrink (prevents overflow in rows) */
+.row > .field { min-width: 0; }
+.code-area { overflow-wrap: anywhere; word-break: break-word; }
+
+/* Mobile layout fixes */
+@media (max-width: 520px) {
+  body { padding: 10px; }
+  .container { padding: 16px; border-radius: 20px; max-width: 100%; }
+
+  /* Top bar (mode + language) */
+  .topbar { flex-direction: column; align-items: stretch; gap: 10px; }
+  .topbar > div { width: 100%; display: flex; gap: 8px; }
+  .pill { flex: 1; text-align: center; }
+  .lang-switch { width: 100%; text-align: center; }
+
+  /* Tabs */
+  .tabs { flex-direction: column; gap: 10px; }
+  .tab-btn { width: 100%; }
+
+  /* Form rows -> stack */
+  .row { flex-direction: column; gap: 12px; }
+  .field { margin-bottom: 10px; }
+
+  /* Labels + inputs */
+  label { text-align: start; line-height: 1.2; }
+  select, input {
+    font-size: 16px;   /* prevents iOS zoom */
+    padding: 12px;
+  }
+
+  /* Buttons */
+  .btn { width: 100%; padding: 14px; font-size: 15px; border-radius: 14px; }
+
+  /* Install banner */
+  .install-banner { flex-direction: column; align-items: stretch; gap: 10px; }
+
+  /* History rows */
+.history-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+  .code-area { font-size: 12px; padding: 12px; }
+}
+
+/* Ultra-narrow phones (old Android / 320px-ish) */
+@media (max-width: 360px) {
+  h1 { font-size: 20px; }
+  .logo-img { width: 64px; border-radius: 14px; }
+  select, input { padding: 11px; }
+  .btn { padding: 13px; font-size: 14px; }
+}
+
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="https://i.ibb.co/0pgKvP8y/1770184520210.png" class="logo-img" alt="logo">
+      <h1 id="title">THE HUNGRY PISTOL</h1>
+      <div class="sub" id="subtitle">Industrial Order System</div>
+    </div>
+
+    <div class="topbar">
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="pill active" id="mode-employee" onclick="setMode('employee')">עובד</button>
+        <button class="pill" id="mode-manager" onclick="setMode('manager')">מנהל</button>
+      </div>
+      <button class="lang-switch" onclick="toggleLang()">RU / HE</button>
+    </div>
+
+    <div class="install-banner" id="installBanner">
+      <div id="installText">התקן את האפליקציה לנוחות ✅</div>
+      <div style="display:flex;gap:8px;">
+        <button onclick="doInstall()">התקן</button>
+        <button onclick="hideInstall()" style="background:#334155;">לא עכשיו</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('order')" id="t-order">הזמנה</button>
+      <button class="tab-btn" onclick="showTab('history')" id="t-history">היסטוריה</button>
+      <button class="tab-btn" onclick="showTab('admin')" id="t-admin" style="display:none;">ניהול</button>
+    </div>
+
+    <!-- ORDER -->
+    <div id="tab-order" class="tab-content">
+      <div class="field">
+        <label id="l-name">בחר עובד / Выбери сотрудника</label>
+        <select id="employeeSelect"></select>
+        <div class="note" id="nameNote">אם אתה לא מופיע—פנה למנהל לעדכון רשימת עובדים</div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label id="l-type">כלי / Тип</label>
+          <select id="type">
+            <option>מגש / В лотке</option>
+            <option>בפיתה (כולל פחית שתייה) / В пите (включая напиток)</option>
+            <option>בבגט (כולל פחית שתייה) / В багете (включая напиток)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label id="l-meat">מה לשים לך / Чем заполнить</label>
+          <select id="meat">
+            <option>מעורב גבי / смешанный Габи</option>
+            <option>פרגית / Паргит</option>
+            <option>שווארמה / Шаурма</option>
+            <option>קבב / Кебаб</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label id="l-drink">שתייה (רק לפיתה/בגט) / Напиток (для питы/багета)</label>
+        <select id="drink">
+          <option>ללא / Без напитка</option>
+          <option>קולה / Кола</option>
+          <option>קולה זירו / Кола Зеро</option>
+          <option>ספרייט / Спрайт</option>
+          <option>מים / Вода</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label id="l-note">הערות / Примечания</label>
+        <input id="note" type="text" placeholder="בלי בצל... / Без лука..." />
+      </div>
+
+      <button class="btn btn-alt" onclick="pullToday()" id="b-pull">משוך הזמנה של היום</button>
+      <button class="btn btn-main" onclick="submit()" id="b-send">שלח / עדכן הזמנה</button>
+    </div>
+
+    <!-- HISTORY -->
+    <div id="tab-history" class="tab-content" style="display:none;">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div style="font-weight:900" id="histTitle">ההזמנות שלי החודש</div>
+          <span class="badge" id="histBadge">חודש נוכחי</span>
+        </div>
+        <div id="hist-content" style="margin-top:10px;">טוען...</div>
+      </div>
+    </div>
+
+    <!-- ADMIN / MANAGER PRO -->
+    <div id="tab-admin" class="tab-content" style="display:none;">
+      <div class="card">
+        <div class="field">
+          <label id="pinLabel">קוד מנהל (PIN)</label>
+          <input id="adminPin" type="password" placeholder="••••" />
+        </div>
+        <button class="btn btn-alt" onclick="loadSummary('daily')" id="b-daily">סיכום יומי</button>
+        <button class="btn btn-dark" onclick="loadSummary('monthly')" id="b-monthly">סיכום חודשי</button>
+
+        <div id="admin-results" style="display:none;">
+          <div class="code-area" id="out-he"></div>
+          <button class="copy-btn" style="background:#2D6A4F" onclick="copyText('out-he')" id="copyHe">העתק עברית 🇮🇱</button>
+
+          <div class="code-area" id="out-ru"></div>
+          <button class="copy-btn" style="background:var(--primary)" onclick="copyText('out-ru')" id="copyRu">Копировать Рус 🇷🇺</button>
+        </div>
+
+        <div class="note" id="adminNote">
+          מצב מנהל כולל גם Self-Order: אתה מזין הזמנה לעובד מלשונית “הזמנה” עם רשימת העובדים.
+        </div>
+      </div>
+    </div>
+
+    <div id="loader">⚙️ עובד... / Работаю...</div>
+  </div>
+
+<script>
+  // =====================
+  // CHANGE THIS:
+  // =====================
+  const API_BASE = "shewarmans.talll77.workers.dev";
+
+  let lang = "he";
+  let mode = "employee"; // employee|manager
+  let installEvent = null;
+
+  // --- PWA install prompt ---
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    installEvent = e;
+    document.getElementById("installBanner").style.display = "flex";
+  });
+
+  function doInstall(){
+    if(!installEvent) return;
+    installEvent.prompt();
+    installEvent = null;
+    hideInstall();
+  }
+  function hideInstall(){
+    document.getElementById("installBanner").style.display = "none";
+  }
+
+  // Service worker
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  }
+
+  // --- UI text ---
+  function toggleLang(){
+    lang = (lang === "he") ? "ru" : "he";
+    document.documentElement.dir = (lang === "he") ? "rtl" : "ltr";
+    // minimal label updates
+    document.getElementById("t-order").innerText = (lang==="he") ? "הזמנה" : "Заказ";
+    document.getElementById("t-history").innerText = (lang==="he") ? "היסטוריה" : "История";
+    const adminTab = document.getElementById("t-admin");
+    if (adminTab.style.display !== "none") adminTab.innerText = (lang==="he") ? "ניהול" : "Админ";
+    document.getElementById("b-pull").innerText = (lang==="he") ? "משוך הזמנה של היום" : "Загрузить заказ на сегодня";
+    document.getElementById("b-send").innerText = (lang==="he") ? "שלח / עדכן הזמנה" : "Отправить / Обновить";
+    document.getElementById("histTitle").innerText = (lang==="he") ? "ההזמנות שלי החודש" : "Мои заказы за месяц";
+    document.getElementById("pinLabel").innerText = (lang==="he") ? "קוד מנהל (PIN)" : "PIN администратора";
+    document.getElementById("b-daily").innerText = (lang==="he") ? "סיכום יומי" : "Итог за день";
+    document.getElementById("b-monthly").innerText = (lang==="he") ? "סיכום חודשי" : "Итог за месяц";
+    document.getElementById("copyHe").innerText = (lang==="he") ? "העתק עברית 🇮🇱" : "Скопировать (иврит) 🇮🇱";
+    document.getElementById("copyRu").innerText = (lang==="he") ? "Копировать Рус 🇷🇺" : "Скопировать (рус) 🇷🇺";
+    refreshHistory();
+  }
+
+  function setMode(m){
+    mode = m;
+    document.getElementById("mode-employee").classList.toggle("active", m==="employee");
+    document.getElementById("mode-manager").classList.toggle("active", m==="manager");
+
+    // show/hide admin tab
+    document.getElementById("t-admin").style.display = (m==="manager") ? "block" : "none";
+
+    // if user currently on admin tab and switched back
+    if (m !== "manager" && currentTab === "admin") showTab("order");
+  }
+
+  let currentTab = "order";
+  function showTab(t){
+    currentTab = t;
+    document.querySelectorAll(".tab-content").forEach(x => x.style.display = "none");
+    document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active"));
+    document.getElementById("tab-"+t).style.display = "block";
+    // find clicked button by id
+    document.getElementById("t-"+t).classList.add("active");
+    if(t==="history") refreshHistory();
+  }
+
+  function showLoader(on){
+    document.getElementById("loader").style.display = on ? "block" : "none";
+  }
+
+  async function apiGet(params){
+    const qs = new URLSearchParams(params).toString();
+    const r = await fetch(`${API_BASE}?${qs}`, { method:"GET" });
+    return await r.json();
+  }
+  async function apiPost(params, body){
+    const qs = new URLSearchParams(params).toString();
+    const r = await fetch(`${API_BASE}?${qs}`, {
+      method:"POST",
+      headers: { "Content-Type":"application/json" },
+      body: JSON.stringify(body || {})
+    });
+    return await r.json();
+  }
+
+  function selText(id){
+    const el = document.getElementById(id);
+    return el.selectedOptions[0].text.trim();
+  }
+
+  function setSelectByText(id, text){
+    const el = document.getElementById(id);
+    const t = (text || "").trim();
+    for (const opt of el.options) {
+      if (opt.text.trim() === t) { opt.selected = true; return true; }
+    }
+    return false;
+  }
+
+  async function loadEmployees(){
+    showLoader(true);
+    const res = await apiGet({ action:"employees" });
+    showLoader(false);
+
+    if(!res.ok) return alert(res.error || "Failed to load employees");
+
+    const sel = document.getElementById("employeeSelect");
+    sel.innerHTML = "";
+    for (const name of res.employees) {
+      const opt = document.createElement("option");
+      opt.textContent = name;
+      sel.appendChild(opt);
+    }
+
+    // auto refresh history on change
+    sel.addEventListener("change", () => refreshHistory());
+
+    // initial history
+    refreshHistory();
+  }
+
+  async function pullToday(){
+    const employee = document.getElementById("employeeSelect").value;
+    if(!employee) return alert(lang==="he" ? "בחר עובד" : "Выбери сотрудника");
+
+    showLoader(true);
+    const res = await apiGet({ action:"today", employee });
+    showLoader(false);
+
+    if(!res.ok) return alert(res.error || "Failed");
+    if(!res.order) return alert(lang==="he" ? "אין הזמנה להיום" : "На сегодня нет заказа");
+
+    setSelectByText("type", res.order.type);
+    setSelectByText("meat", res.order.meat);
+    setSelectByText("drink", res.order.drink);
+    document.getElementById("note").value = res.order.note || "";
+  }
+
+  async function submit(){
+    const name = document.getElementById("employeeSelect").value;
+    if(!name) return alert(lang==="he" ? "בחר עובד" : "Выбери сотрудника");
+
+    const order = {
+      name,
+      type: selText("type"),
+      meat: selText("meat"),
+      drink: selText("drink"),
+      note: document.getElementById("note").value || ""
+    };
+
+    showLoader(true);
+    const res = await apiPost({ action:"submit" }, order);
+    showLoader(false);
+
+    if(!res.ok) return alert(res.error || "Failed");
+    alert(res.message || "OK");
+    refreshHistory();
+  }
+
+  async function refreshHistory(){
+    const employee = document.getElementById("employeeSelect").value;
+    if(!employee){
+      document.getElementById("hist-content").innerHTML = (lang==="he")
+        ? "בחר עובד כדי לראות היסטוריה"
+        : "Выбери сотрудника чтобы видеть историю";
+      return;
+    }
+
+    const res = await apiGet({ action:"history", employee });
+    if(!res.ok) {
+      document.getElementById("hist-content").innerHTML = res.error || "Failed";
+      return;
+    }
+
+    const items = res.history || [];
+    if(items.length === 0){
+      document.getElementById("hist-content").innerHTML = (lang==="he") ? "אין הזמנות החודש" : "В этом месяце заказов нет";
+      return;
+    }
+
+    const html = items.map(i => {
+      const order = (lang==="he") ? i.order_he : i.order_ru;
+      const badge = i.isToday ? `<span class="badge">${lang==="he"?"היום":"сегодня"}</span>` : "";
+      return `<div class="history-item"><span>${i.date}</span><b>${order}</b>${badge}</div>`;
+    }).join("");
+
+    document.getElementById("hist-content").innerHTML = html;
+  }
+
+  async function loadSummary(modeStr){
+    const pin = document.getElementById("adminPin").value;
+    if(!pin) return alert(lang==="he" ? "הזן PIN מנהל" : "Введи PIN");
+
+    showLoader(true);
+    const res = await apiGet({ action:"summary", mode: modeStr, pin });
+    showLoader(false);
+
+    if(!res.ok) return alert(res.error || "Failed");
+    if(!res.summary) return alert(lang==="he" ? "אין הזמנות" : "Нет заказов");
+
+    document.getElementById("admin-results").style.display = "block";
+    document.getElementById("out-he").innerText = res.summary.he.raw;
+    document.getElementById("out-ru").innerText = res.summary.ru.raw;
+  }
+
+  function copyText(id){
+    const txt = document.getElementById(id).innerText;
+    navigator.clipboard.writeText(txt).then(() => alert(lang==="he" ? "הועתק!" : "Скопировано!"));
+  }
+
+  // init
+  loadEmployees();
+</script>
+</body>
+</html>
